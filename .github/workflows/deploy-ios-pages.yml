@@ -29,6 +29,8 @@ jobs:
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v6
+        with:
+          enablement: true
 
       - name: Upload iOS web app
         uses: actions/upload-pages-artifact@v5
