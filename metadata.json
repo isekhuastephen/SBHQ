@@ -1,0 +1,6 @@
+{
+  "name": "Screenbuka",
+  "description": "Live cinema hub for ScreenbukaHQ — auto-syncs every new movie, series, and trailer release with instant push notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
