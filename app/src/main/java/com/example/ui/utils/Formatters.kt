@@ -37,8 +37,8 @@ fun openUrlInCustomTab(context: Context, url: String) {
     val uri = Uri.parse(url)
     runCatching {
         val colorParams = CustomTabColorSchemeParams.Builder()
-            .setToolbarColor(0xFF070709.toInt())
-            .setNavigationBarColor(0xFF070709.toInt())
+            .setToolbarColor(0xFF050C1B.toInt())
+            .setNavigationBarColor(0xFF050C1B.toInt())
             .build()
         val intent = CustomTabsIntent.Builder()
             .setDefaultColorSchemeParams(colorParams)

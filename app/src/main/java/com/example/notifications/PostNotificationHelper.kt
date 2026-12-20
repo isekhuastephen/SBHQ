@@ -87,7 +87,7 @@ object PostNotificationHelper {
 
             val builder = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_screenbuka)
-                .setColor(0xFFE50914.toInt())
+                .setColor(0xFF1E7CFF.toInt())
                 .setContentTitle("New on Screenbuka: ${post.displayTitle}")
                 .setContentText(if (subtitleMeta.isNotBlank()) "$subtitleMeta — $bodyText" else bodyText)
                 .setSubText("Just Published")

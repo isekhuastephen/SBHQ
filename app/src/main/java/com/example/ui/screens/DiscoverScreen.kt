@@ -39,15 +39,15 @@ import com.example.ui.MainUiState
 import com.example.ui.components.CategoryPillRow
 import com.example.ui.components.CinemaEmptyState
 import com.example.ui.components.CinemaPosterCard
-import com.example.ui.theme.Alabaster
-import com.example.ui.theme.CinemaGold
-import com.example.ui.theme.MutedSlate
-import com.example.ui.theme.ObsidianElevated
-import com.example.ui.theme.ObsidianOutline
-import com.example.ui.theme.ObsidianVoid
+import com.example.ui.theme.CoolSlate
+import com.example.ui.theme.ElectricBlue
+import com.example.ui.theme.EmeraldBright
+import com.example.ui.theme.IceMist
+import com.example.ui.theme.MidnightVoid
 import com.example.ui.theme.OswaldFontFamily
-import com.example.ui.theme.ScreenbukaCrimson
-import com.example.ui.theme.SilverMist
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SapphireElevated
+import com.example.ui.theme.SapphireOutline
 
 @Composable
 fun DiscoverScreen(
@@ -62,7 +62,7 @@ fun DiscoverScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(ObsidianVoid)
+            .background(MidnightVoid)
             .statusBarsPadding()
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -76,28 +76,27 @@ fun DiscoverScreen(
                     style = MaterialTheme.typography.displayMedium.copy(
                         fontFamily = OswaldFontFamily
                     ),
-                    color = Alabaster
+                    color = PureWhite
                 )
                 Text(
                     text = "${results.size} titles",
                     style = MaterialTheme.typography.labelLarge,
-                    color = CinemaGold,
+                    color = EmeraldBright,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Sleek Search Capsule
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
                 shape = RoundedCornerShape(26.dp),
-                color = ObsidianElevated,
+                color = SapphireElevated,
                 border = BorderStroke(
                     width = 1.dp,
-                    color = if (state.searchQuery.isNotBlank()) ScreenbukaCrimson.copy(alpha = 0.7f) else ObsidianOutline
+                    color = if (state.searchQuery.isNotBlank()) ElectricBlue else SapphireOutline
                 )
             ) {
                 Row(
@@ -109,7 +108,7 @@ fun DiscoverScreen(
                     Icon(
                         imageVector = Icons.Filled.Search,
                         contentDescription = null,
-                        tint = if (state.searchQuery.isNotBlank()) ScreenbukaCrimson else SilverMist,
+                        tint = if (state.searchQuery.isNotBlank()) EmeraldBright else IceMist,
                         modifier = Modifier.size(20.dp)
                     )
                     Box(
@@ -122,15 +121,15 @@ fun DiscoverScreen(
                             Text(
                                 text = stringResource(R.string.search_placeholder),
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = MutedSlate
+                                color = CoolSlate
                             )
                         }
                         BasicTextField(
                             value = state.searchQuery,
                             onValueChange = onSearchQueryChange,
                             singleLine = true,
-                            textStyle = MaterialTheme.typography.bodyLarge.copy(color = Alabaster),
-                            cursorBrush = SolidColor(ScreenbukaCrimson),
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(color = PureWhite),
+                            cursorBrush = SolidColor(EmeraldBright),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("discover_search_input")
@@ -144,7 +143,7 @@ fun DiscoverScreen(
                             Icon(
                                 imageVector = Icons.Filled.Close,
                                 contentDescription = stringResource(R.string.action_clear_search),
-                                tint = SilverMist,
+                                tint = IceMist,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -183,7 +182,7 @@ fun DiscoverScreen(
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 148.dp),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 112.dp, top = 4.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 116.dp, top = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
                 modifier = Modifier

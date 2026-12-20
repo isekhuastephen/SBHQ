@@ -1,9 +1,15 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
@@ -48,9 +55,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -68,18 +76,21 @@ import com.example.ui.components.RankedPosterCard
 import com.example.ui.components.ScreenbukaWordmark
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.ShimmerBox
-import com.example.ui.theme.Alabaster
-import com.example.ui.theme.CinemaGold
-import com.example.ui.theme.MutedSlate
-import com.example.ui.theme.ObsidianElevated
-import com.example.ui.theme.ObsidianOutline
-import com.example.ui.theme.ObsidianOutlineSubtle
-import com.example.ui.theme.ObsidianVoid
+import com.example.ui.theme.CoolSlate
+import com.example.ui.theme.ElectricBlue
+import com.example.ui.theme.EmeraldBright
+import com.example.ui.theme.EmeraldGreen
+import com.example.ui.theme.IceMist
+import com.example.ui.theme.MidnightVoid
 import com.example.ui.theme.OswaldFontFamily
-import com.example.ui.theme.ScreenbukaCrimson
-import com.example.ui.theme.SilverMist
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.RoyalBlueDeep
+import com.example.ui.theme.SapphireElevated
+import com.example.ui.theme.SapphireOutline
+import com.example.ui.theme.SapphireOutlineSubtle
+import com.example.ui.theme.SkyGlow
 import com.example.ui.utils.formatRelativeTime
-import com.example.ui.utils.openUrlInCustomTab
+import kotlin.math.absoluteValue
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,19 +99,57 @@ fun HomeScreen(
     onSelectCategory: (String) -> Unit,
     onExploreCategory: (String) -> Unit,
     onOpenPost: (String) -> Unit,
+    onWatchTrailer: (MoviePost) -> Unit,
     onToggleSave: (MoviePost) -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
+    // Subtle breathing aurora effect behind the homepage
+    val auroraTransition = rememberInfiniteTransition(label = "home_aurora")
+    val auroraShift by auroraTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 7000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "aurora_shift"
+    )
 
     PullToRefreshBox(
         isRefreshing = state.isSyncing && state.posts.isNotEmpty(),
         onRefresh = onRefresh,
         modifier = modifier
             .fillMaxSize()
-            .background(ObsidianVoid)
+            .background(MidnightVoid)
     ) {
+        // Luxury ambient Blue & Green spotlight glow layer
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            drawRect(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        ElectricBlue.copy(alpha = 0.22f),
+                        RoyalBlueDeep.copy(alpha = 0.08f),
+                        Color.Transparent
+                    ),
+                    center = Offset(w * (0.18f + auroraShift * 0.25f), h * 0.56f),
+                    radius = w * 0.9f
+                )
+            )
+            drawRect(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        EmeraldGreen.copy(alpha = 0.16f),
+                        Color.Transparent
+                    ),
+                    center = Offset(w * (0.86f - auroraShift * 0.22f), h * 0.78f),
+                    radius = w * 0.75f
+                )
+            )
+        }
+
         when {
             state.isInitialLoading -> {
                 HomeLoadingSkeleton()
@@ -128,7 +177,6 @@ fun HomeScreen(
                 val topDrops = filteredPosts.take(6)
                 val latestRail = filteredPosts.take(14)
 
-                // Build distinct editorial category rails
                 val railCategories = listOf(
                     "Nollywood",
                     "Hollywood",
@@ -154,9 +202,9 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .testTag("home_feed_list"),
-                    contentPadding = PaddingValues(bottom = 112.dp)
+                    contentPadding = PaddingValues(bottom = 116.dp)
                 ) {
-                    // Full-bleed Spotlight Hero Stage
+                    // Full-bleed Parallax Spotlight Hero Stage
                     item(key = "hero_stage") {
                         Box(modifier = Modifier.fillMaxWidth()) {
                             if (heroPosts.isNotEmpty()) {
@@ -164,8 +212,11 @@ fun HomeScreen(
                                     posts = heroPosts,
                                     onOpenPost = onOpenPost,
                                     onWatchTrailer = { post ->
-                                        val url = post.trailerUrl.ifBlank { post.postUrl }
-                                        openUrlInCustomTab(context, url)
+                                        if (post.trailerYoutubeId.isNotBlank()) {
+                                            onWatchTrailer(post)
+                                        } else {
+                                            onOpenPost(post.id)
+                                        }
                                     },
                                     onToggleSave = onToggleSave
                                 )
@@ -173,21 +224,33 @@ fun HomeScreen(
                                 Spacer(modifier = Modifier.height(120.dp))
                             }
 
-                            // Floating Glass Top Bar overlaid cleanly over the hero stage
-                            Row(
+                            // Floating Frosted Glass Header
+                            Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .statusBarsPadding()
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                shape = RoundedCornerShape(22.dp),
+                                color = MidnightVoid.copy(alpha = 0.56f),
+                                border = BorderStroke(
+                                    width = 1.dp,
+                                    brush = Brush.horizontalGradient(
+                                        listOf(
+                                            ElectricBlue.copy(alpha = 0.45f),
+                                            PureWhite.copy(alpha = 0.25f),
+                                            EmeraldGreen.copy(alpha = 0.45f)
+                                        )
+                                    )
+                                )
                             ) {
-                                ScreenbukaWordmark(isSyncing = state.isSyncing)
-                                Surface(
-                                    shape = CircleShape,
-                                    color = ObsidianVoid.copy(alpha = 0.58f),
-                                    border = BorderStroke(1.dp, ObsidianOutlineSubtle)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
+                                    ScreenbukaWordmark(isSyncing = state.isSyncing)
                                     IconButton(
                                         onClick = onRefresh,
                                         modifier = Modifier.testTag("home_refresh_button")
@@ -195,7 +258,7 @@ fun HomeScreen(
                                         Icon(
                                             imageVector = Icons.Filled.Refresh,
                                             contentDescription = stringResource(R.string.action_check_now),
-                                            tint = Alabaster,
+                                            tint = PureWhite,
                                             modifier = Modifier.size(21.dp)
                                         )
                                     }
@@ -204,40 +267,81 @@ fun HomeScreen(
                         }
                     }
 
-                    // Category Filter Pills
-                    item(key = "category_pills") {
+                    // Executive Live Sync Status Card
+                    item(key = "live_status_strip") {
                         Spacer(modifier = Modifier.height(14.dp))
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            shape = RoundedCornerShape(18.dp),
+                            color = SapphireElevated.copy(alpha = 0.85f),
+                            border = BorderStroke(
+                                1.dp,
+                                Brush.horizontalGradient(
+                                    listOf(ElectricBlue.copy(alpha = 0.5f), EmeraldGreen.copy(alpha = 0.5f))
+                                )
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.CheckCircle,
+                                        contentDescription = null,
+                                        tint = EmeraldBright,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Column {
+                                        Text(
+                                            text = "ScreenbukaHQ Live Feed",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = PureWhite
+                                        )
+                                        Text(
+                                            text = "${state.posts.size} movies & shows synced",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = IceMist
+                                        )
+                                    }
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = ElectricBlue.copy(alpha = 0.18f),
+                                    border = BorderStroke(0.8.dp, SkyGlow.copy(alpha = 0.55f))
+                                ) {
+                                    Text(
+                                        text = if (state.settings.lastSyncMillis > 0) {
+                                            formatRelativeTime(state.settings.lastSyncMillis)
+                                        } else {
+                                            "Active"
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = PureWhite,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Gradient Category Filter Pills
+                    item(key = "category_pills") {
+                        Spacer(modifier = Modifier.height(16.dp))
                         CategoryPillRow(
                             categories = state.availableCategories,
                             selectedCategory = state.selectedHomeCategory,
                             onSelect = onSelectCategory
                         )
-                    }
-
-                    // Sync status micro-caption
-                    item(key = "sync_caption") {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 18.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = "screenbukahq.name.ng • ${state.posts.size} titles synced",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MutedSlate
-                            )
-                            Text(
-                                text = if (state.settings.lastSyncMillis > 0) {
-                                    "Updated ${formatRelativeTime(state.settings.lastSyncMillis)}"
-                                } else {
-                                    "Live Feed"
-                                },
-                                style = MaterialTheme.typography.labelMedium,
-                                color = CinemaGold
-                            )
-                        }
+                        Spacer(modifier = Modifier.height(22.dp))
                     }
 
                     // Top Drops Ranked Editorial Carousel
@@ -249,7 +353,7 @@ fun HomeScreen(
                                 } else {
                                     "Top ${state.selectedHomeCategory}"
                                 },
-                                subtitle = "Straight from ScreenbukaHQ"
+                                subtitle = "Trending premieres from Screenbuka Movie HQ"
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                         }
@@ -269,7 +373,7 @@ fun HomeScreen(
                                     )
                                 }
                             }
-                            Spacer(modifier = Modifier.height(26.dp))
+                            Spacer(modifier = Modifier.height(28.dp))
                         }
                     }
 
@@ -278,7 +382,7 @@ fun HomeScreen(
                         item(key = "latest_header") {
                             SectionHeader(
                                 title = "Just Published",
-                                subtitle = "Auto-updated as new posts go live",
+                                subtitle = "Automatically pulled live from the website",
                                 actionLabel = "See All",
                                 onActionClick = { onExploreCategory(state.selectedHomeCategory) }
                             )
@@ -296,7 +400,7 @@ fun HomeScreen(
                                     )
                                 }
                             }
-                            Spacer(modifier = Modifier.height(26.dp))
+                            Spacer(modifier = Modifier.height(28.dp))
                         }
                     }
 
@@ -313,7 +417,7 @@ fun HomeScreen(
                                     "Korean" -> "Korean & K-Drama"
                                     "TV Series" -> "TV Series to Binge"
                                     "Anime" -> "Anime Zone"
-                                    "Bollywood" -> "Bollywood Beats"
+                                    "Bollywood" -> "Bollywood Hits"
                                     else -> "$category Picks"
                                 },
                                 actionLabel = "Explore",
@@ -328,11 +432,11 @@ fun HomeScreen(
                                     CinemaPosterCard(
                                         post = post,
                                         onClick = { onOpenPost(post.id) },
-                                        width = 132.dp
+                                        width = 134.dp
                                     )
                                 }
                             }
-                            Spacer(modifier = Modifier.height(24.dp))
+                            Spacer(modifier = Modifier.height(26.dp))
                         }
                     }
                 }
@@ -354,113 +458,130 @@ private fun HeroSpotlightCarousel(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(490.dp)
+                .height(500.dp)
         ) {
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize()
             ) { page ->
                 val post = posts[page]
+                val pageOffset = (
+                    (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
+                    ).absoluteValue.coerceIn(0f, 1f)
+
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .clickable { onOpenPost(post.id) }
                 ) {
-                    // Ambient full-bleed poster
+                    // Subtle parallax scale depth on the full-bleed poster
                     PosterImage(
                         url = post.bestImageUrl,
                         contentDescription = post.displayTitle,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                val scale = 1.0f + pageOffset * 0.08f
+                                scaleX = scale
+                                scaleY = scale
+                                alpha = 1f - (pageOffset * 0.28f)
+                            }
                     )
 
-                    // Top dark gradient for status bar + wordmark legibility
+                    // Top sapphire atmospheric shade
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(140.dp)
+                            .height(150.dp)
                             .align(Alignment.TopCenter)
                             .background(
                                 Brush.verticalGradient(
                                     colors = listOf(
-                                        ObsidianVoid.copy(alpha = 0.88f),
-                                        ObsidianVoid.copy(alpha = 0.35f),
+                                        MidnightVoid.copy(alpha = 0.86f),
+                                        MidnightVoid.copy(alpha = 0.28f),
                                         Color.Transparent
                                     )
                                 )
                             )
                     )
 
-                    // Cinematic bottom vignette with subtle crimson spotlight glow
+                    // Bottom cinematic sapphire-emerald fade
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(310.dp)
+                            .height(330.dp)
                             .align(Alignment.BottomCenter)
                             .background(
                                 Brush.verticalGradient(
                                     colors = listOf(
                                         Color.Transparent,
-                                        ObsidianVoid.copy(alpha = 0.65f),
-                                        ObsidianVoid.copy(alpha = 0.94f),
-                                        ObsidianVoid
+                                        RoyalBlueDeep.copy(alpha = 0.24f),
+                                        MidnightVoid.copy(alpha = 0.90f),
+                                        MidnightVoid
                                     )
                                 )
                             )
                     )
 
-                    // Hero Metadata + Actions
+                    // Hero Metadata + High-Class Actions
                     Column(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp, vertical = 18.dp)
                     ) {
-                        // Editorial eyebrow pills
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = if (post.isNewUnread) ScreenbukaCrimson else CinemaGold
+                                shape = RoundedCornerShape(7.dp),
+                                color = if (post.isNewUnread) EmeraldGreen else ElectricBlue
                             ) {
                                 Text(
                                     text = if (post.isNewUnread) "NEW DROP" else "FEATURED",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (post.isNewUnread) Alabaster else ObsidianVoid,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    color = if (post.isNewUnread) MidnightVoid else PureWhite,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                                 )
                             }
                             if (post.primaryCategory.isNotBlank()) {
                                 Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = ObsidianVoid.copy(alpha = 0.65f),
-                                    border = BorderStroke(1.dp, ObsidianOutlineSubtle)
+                                    shape = RoundedCornerShape(7.dp),
+                                    color = PureWhite.copy(alpha = 0.14f),
+                                    border = BorderStroke(1.dp, SapphireOutlineSubtle)
                                 ) {
                                     Text(
                                         text = post.primaryCategory.uppercase(),
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = SilverMist,
+                                        color = PureWhite,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
                                 }
                             }
                             if (post.ratingText.isNotBlank()) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                Surface(
+                                    shape = RoundedCornerShape(7.dp),
+                                    color = MidnightVoid.copy(alpha = 0.65f),
+                                    border = BorderStroke(0.8.dp, EmeraldBright.copy(alpha = 0.6f))
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Star,
-                                        contentDescription = null,
-                                        tint = CinemaGold,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Text(
-                                        text = post.ratingText,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = CinemaGold
-                                    )
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Star,
+                                            contentDescription = null,
+                                            tint = EmeraldBright,
+                                            modifier = Modifier.size(13.dp)
+                                        )
+                                        Text(
+                                            text = post.ratingText,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = PureWhite
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -472,10 +593,10 @@ private fun HeroSpotlightCarousel(
                             style = MaterialTheme.typography.displayLarge.copy(
                                 fontFamily = OswaldFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 34.sp,
-                                lineHeight = 38.sp
+                                fontSize = 36.sp,
+                                lineHeight = 40.sp
                             ),
-                            color = Alabaster,
+                            color = PureWhite,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -493,42 +614,43 @@ private fun HeroSpotlightCarousel(
                             Text(
                                 text = metaLine,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = SilverMist,
+                                color = IceMist,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(18.dp))
 
-                        // Action Bar
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            // Crisp Pure White Play Trailer CTA (launches in-app player!)
                             Button(
                                 onClick = { onWatchTrailer(post) },
                                 shape = RoundedCornerShape(50),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = ScreenbukaCrimson,
-                                    contentColor = Alabaster
+                                    containerColor = PureWhite,
+                                    contentColor = MidnightVoid
                                 ),
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 0.dp),
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp)
+                                    .weight(1.08f)
+                                    .height(50.dp)
                                     .testTag("hero_primary_cta")
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.PlayArrow,
                                     contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
+                                    tint = ElectricBlue,
+                                    modifier = Modifier.size(22.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = if (post.trailerYoutubeId.isNotBlank()) {
-                                        stringResource(R.string.action_trailer)
+                                        "Watch Trailer"
                                     } else {
                                         stringResource(R.string.action_details)
                                     },
@@ -536,18 +658,19 @@ private fun HeroSpotlightCarousel(
                                 )
                             }
 
+                            // Royal Blue Glass Details Button
                             OutlinedButton(
                                 onClick = { onOpenPost(post.id) },
                                 shape = RoundedCornerShape(50),
-                                border = BorderStroke(1.dp, ObsidianOutlineSubtle),
+                                border = BorderStroke(1.dp, SkyGlow.copy(alpha = 0.6f)),
                                 colors = ButtonDefaults.outlinedButtonColors(
-                                    containerColor = ObsidianVoid.copy(alpha = 0.55f),
-                                    contentColor = Alabaster
+                                    containerColor = ElectricBlue.copy(alpha = 0.22f),
+                                    contentColor = PureWhite
                                 ),
-                                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 0.dp),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp)
+                                    .weight(0.92f)
+                                    .height(50.dp)
                                     .testTag("hero_details_cta")
                             ) {
                                 Icon(
@@ -562,12 +685,13 @@ private fun HeroSpotlightCarousel(
                                 )
                             }
 
+                            // Save Button with Emerald active state
                             Surface(
                                 shape = CircleShape,
-                                color = if (post.isSaved) CinemaGold.copy(alpha = 0.18f) else ObsidianVoid.copy(alpha = 0.55f),
+                                color = if (post.isSaved) EmeraldGreen.copy(alpha = 0.24f) else MidnightVoid.copy(alpha = 0.56f),
                                 border = BorderStroke(
                                     1.dp,
-                                    if (post.isSaved) CinemaGold.copy(alpha = 0.7f) else ObsidianOutlineSubtle
+                                    if (post.isSaved) EmeraldBright else SapphireOutlineSubtle
                                 )
                             ) {
                                 IconButton(
@@ -577,7 +701,7 @@ private fun HeroSpotlightCarousel(
                                     Icon(
                                         imageVector = if (post.isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
                                         contentDescription = stringResource(R.string.action_save),
-                                        tint = if (post.isSaved) CinemaGold else Alabaster
+                                        tint = if (post.isSaved) EmeraldBright else PureWhite
                                     )
                                 }
                             }
@@ -587,7 +711,7 @@ private fun HeroSpotlightCarousel(
             }
         }
 
-        // Sleek Hero Pager Dots
+        // Sleek Blue-Green Hero Indicator Dots
         if (posts.size > 1) {
             Row(
                 modifier = Modifier
@@ -599,16 +723,22 @@ private fun HeroSpotlightCarousel(
                 repeat(posts.size) { index ->
                     val selected = pagerState.currentPage == index
                     val dotColor by animateColorAsState(
-                        targetValue = if (selected) ScreenbukaCrimson else ObsidianOutline,
+                        targetValue = if (selected) EmeraldBright else SapphireOutline,
                         label = "dot_color"
                     )
                     Box(
                         modifier = Modifier
                             .padding(horizontal = 4.dp)
                             .height(4.dp)
-                            .width(if (selected) 24.dp else 8.dp)
+                            .width(if (selected) 26.dp else 8.dp)
                             .clip(CircleShape)
-                            .background(dotColor)
+                            .background(
+                                if (selected) {
+                                    Brush.horizontalGradient(listOf(ElectricBlue, PureWhite, EmeraldBright))
+                                } else {
+                                    Brush.horizontalGradient(listOf(dotColor, dotColor))
+                                }
+                            )
                     )
                 }
             }
@@ -621,12 +751,12 @@ private fun HomeLoadingSkeleton() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ObsidianVoid)
+            .background(MidnightVoid)
     ) {
         ShimmerBox(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(460.dp)
+                .height(470.dp)
         )
         Spacer(modifier = Modifier.height(18.dp))
         Row(
@@ -652,7 +782,7 @@ private fun HomeLoadingSkeleton() {
                     modifier = Modifier
                         .width(132.dp)
                         .height(196.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(18.dp))
                 )
             }
         }

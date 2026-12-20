@@ -27,11 +27,11 @@ import com.example.R
 import com.example.data.MoviePost
 import com.example.ui.components.CinemaEmptyState
 import com.example.ui.components.CinemaPosterCard
-import com.example.ui.theme.Alabaster
-import com.example.ui.theme.CinemaGold
-import com.example.ui.theme.MutedSlate
-import com.example.ui.theme.ObsidianVoid
+import com.example.ui.theme.CoolSlate
+import com.example.ui.theme.EmeraldBright
+import com.example.ui.theme.MidnightVoid
 import com.example.ui.theme.OswaldFontFamily
+import com.example.ui.theme.PureWhite
 
 @Composable
 fun SavedScreen(
@@ -43,7 +43,7 @@ fun SavedScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(ObsidianVoid)
+            .background(MidnightVoid)
             .statusBarsPadding()
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -57,13 +57,13 @@ fun SavedScreen(
                     style = MaterialTheme.typography.displayMedium.copy(
                         fontFamily = OswaldFontFamily
                     ),
-                    color = Alabaster
+                    color = PureWhite
                 )
                 if (savedPosts.isNotEmpty()) {
                     Text(
                         text = "${savedPosts.size} saved",
                         style = MaterialTheme.typography.labelLarge,
-                        color = CinemaGold,
+                        color = EmeraldBright,
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
                 }
@@ -72,7 +72,7 @@ fun SavedScreen(
             Text(
                 text = "Your personal queue saved offline on this device",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MutedSlate
+                color = CoolSlate
             )
         }
 
@@ -91,7 +91,7 @@ fun SavedScreen(
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 148.dp),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 116.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
                 modifier = Modifier

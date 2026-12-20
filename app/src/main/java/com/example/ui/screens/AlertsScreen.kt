@@ -38,14 +38,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -58,17 +56,18 @@ import com.example.ui.MainUiState
 import com.example.ui.components.CinemaEmptyState
 import com.example.ui.components.PosterImage
 import com.example.ui.components.SectionHeader
-import com.example.ui.theme.Alabaster
-import com.example.ui.theme.CinemaGold
-import com.example.ui.theme.LiveEmerald
-import com.example.ui.theme.MutedSlate
-import com.example.ui.theme.ObsidianElevated
-import com.example.ui.theme.ObsidianOutline
-import com.example.ui.theme.ObsidianOutlineSubtle
-import com.example.ui.theme.ObsidianVoid
+import com.example.ui.theme.CoolSlate
+import com.example.ui.theme.ElectricBlue
+import com.example.ui.theme.EmeraldBright
+import com.example.ui.theme.EmeraldGreen
+import com.example.ui.theme.IceMist
+import com.example.ui.theme.MidnightVoid
 import com.example.ui.theme.OswaldFontFamily
-import com.example.ui.theme.ScreenbukaCrimson
-import com.example.ui.theme.SilverMist
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SapphireElevated
+import com.example.ui.theme.SapphireOutline
+import com.example.ui.theme.SapphireOutlineSubtle
+import com.example.ui.theme.SkyGlow
 import com.example.ui.utils.formatRelativeTime
 
 @Composable
@@ -89,19 +88,18 @@ fun AlertsScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(ObsidianVoid)
+            .background(MidnightVoid)
             .testTag("alerts_list"),
-        contentPadding = PaddingValues(bottom = 112.dp)
+        contentPadding = PaddingValues(bottom = 116.dp)
     ) {
-        // Atmospheric Cinema Header
         item(key = "alerts_header") {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(172.dp)
+                    .height(178.dp)
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.img_cinema_backdrop_1797747504320),
+                    painter = painterResource(id = R.drawable.img_blue_cinema_backdrop_1797749662099),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -112,9 +110,9 @@ fun AlertsScreen(
                         .background(
                             Brush.verticalGradient(
                                 listOf(
-                                    ObsidianVoid.copy(alpha = 0.55f),
-                                    ObsidianVoid.copy(alpha = 0.72f),
-                                    ObsidianVoid
+                                    MidnightVoid.copy(alpha = 0.50f),
+                                    MidnightVoid.copy(alpha = 0.72f),
+                                    MidnightVoid
                                 )
                             )
                         )
@@ -130,34 +128,37 @@ fun AlertsScreen(
                         style = MaterialTheme.typography.displayMedium.copy(
                             fontFamily = OswaldFontFamily
                         ),
-                        color = Alabaster
+                        color = PureWhite
                     )
                     Text(
                         text = "Auto-syncs every new post published on screenbukahq.name.ng",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = SilverMist
+                        color = IceMist
                     )
                 }
             }
         }
 
-        // Notification & Sync Control Card
         item(key = "sync_control_card") {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
                 shape = RoundedCornerShape(22.dp),
-                color = ObsidianElevated,
-                border = BorderStroke(1.dp, ObsidianOutline)
+                color = SapphireElevated,
+                border = BorderStroke(
+                    1.dp,
+                    Brush.horizontalGradient(
+                        listOf(ElectricBlue.copy(alpha = 0.55f), EmeraldGreen.copy(alpha = 0.55f))
+                    )
+                )
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
-                    // OS Permission Banner if missing
                     if (!hasOsPermission) {
                         Surface(
                             shape = RoundedCornerShape(14.dp),
-                            color = ScreenbukaCrimson.copy(alpha = 0.14f),
-                            border = BorderStroke(1.dp, ScreenbukaCrimson.copy(alpha = 0.45f)),
+                            color = ElectricBlue.copy(alpha = 0.16f),
+                            border = BorderStroke(1.dp, SkyGlow.copy(alpha = 0.55f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -168,19 +169,19 @@ fun AlertsScreen(
                                 Icon(
                                     imageVector = Icons.Filled.Warning,
                                     contentDescription = null,
-                                    tint = CinemaGold,
+                                    tint = EmeraldBright,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = "Notification Permission Needed",
                                         style = MaterialTheme.typography.labelLarge,
-                                        color = Alabaster
+                                        color = PureWhite
                                     )
                                     Text(
                                         text = "Allow alerts so new movie posts notify you right away.",
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = SilverMist
+                                        color = IceMist
                                     )
                                 }
                             }
@@ -190,8 +191,8 @@ fun AlertsScreen(
                             onClick = onRequestPermission,
                             shape = RoundedCornerShape(50),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = ScreenbukaCrimson,
-                                contentColor = Alabaster
+                                containerColor = EmeraldGreen,
+                                contentColor = MidnightVoid
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -212,7 +213,6 @@ fun AlertsScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                     }
 
-                    // Push Alerts Toggle Row
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -229,9 +229,9 @@ fun AlertsScreen(
                                     .clip(CircleShape)
                                     .background(
                                         if (state.settings.notificationsEnabled && hasOsPermission) {
-                                            LiveEmerald.copy(alpha = 0.16f)
+                                            EmeraldGreen.copy(alpha = 0.2f)
                                         } else {
-                                            ObsidianVoid.copy(alpha = 0.6f)
+                                            MidnightVoid.copy(alpha = 0.6f)
                                         }
                                     ),
                                 contentAlignment = Alignment.Center
@@ -244,9 +244,9 @@ fun AlertsScreen(
                                     },
                                     contentDescription = null,
                                     tint = if (state.settings.notificationsEnabled && hasOsPermission) {
-                                        LiveEmerald
+                                        EmeraldBright
                                     } else {
-                                        MutedSlate
+                                        CoolSlate
                                     },
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -255,7 +255,7 @@ fun AlertsScreen(
                                 Text(
                                     text = "Instant Post Alerts",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = Alabaster
+                                    color = PureWhite
                                 )
                                 Text(
                                     text = if (state.settings.notificationsEnabled && hasOsPermission) {
@@ -265,9 +265,9 @@ fun AlertsScreen(
                                     },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = if (state.settings.notificationsEnabled && hasOsPermission) {
-                                        LiveEmerald
+                                        EmeraldBright
                                     } else {
-                                        MutedSlate
+                                        CoolSlate
                                     }
                                 )
                             }
@@ -281,10 +281,10 @@ fun AlertsScreen(
                                 onToggleNotifications(enabled)
                             },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Alabaster,
-                                checkedTrackColor = ScreenbukaCrimson,
-                                uncheckedThumbColor = SilverMist,
-                                uncheckedTrackColor = ObsidianVoid
+                                checkedThumbColor = PureWhite,
+                                checkedTrackColor = EmeraldGreen,
+                                uncheckedThumbColor = IceMist,
+                                uncheckedTrackColor = MidnightVoid
                             ),
                             modifier = Modifier.testTag("alerts_toggle_switch")
                         )
@@ -292,7 +292,6 @@ fun AlertsScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Background Sync Interval Picker
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -300,13 +299,13 @@ fun AlertsScreen(
                         Icon(
                             imageVector = Icons.Filled.Schedule,
                             contentDescription = null,
-                            tint = CinemaGold,
+                            tint = SkyGlow,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = "Background check interval",
                             style = MaterialTheme.typography.labelLarge,
-                            color = SilverMist
+                            color = IceMist
                         )
                     }
                     Spacer(modifier = Modifier.height(10.dp))
@@ -322,10 +321,18 @@ fun AlertsScreen(
                                     .minimumInteractiveComponentSize()
                                     .height(42.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(if (selected) ScreenbukaCrimson else ObsidianVoid.copy(alpha = 0.6f))
+                                    .background(
+                                        if (selected) {
+                                            Brush.horizontalGradient(listOf(ElectricBlue, EmeraldGreen))
+                                        } else {
+                                            Brush.horizontalGradient(
+                                                listOf(MidnightVoid.copy(alpha = 0.65f), MidnightVoid.copy(alpha = 0.65f))
+                                            )
+                                        }
+                                    )
                                     .border(
                                         1.dp,
-                                        if (selected) ScreenbukaCrimson else ObsidianOutline,
+                                        if (selected) PureWhite.copy(alpha = 0.4f) else SapphireOutline,
                                         RoundedCornerShape(12.dp)
                                     )
                                     .clickable { onSelectInterval(minutes) }
@@ -335,7 +342,7 @@ fun AlertsScreen(
                                 Text(
                                     text = label,
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = if (selected) Alabaster else SilverMist
+                                    color = if (selected) PureWhite else IceMist
                                 )
                             }
                         }
@@ -343,7 +350,6 @@ fun AlertsScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Status + Manual Sync Now Button
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -356,21 +362,21 @@ fun AlertsScreen(
                             Icon(
                                 imageVector = Icons.Filled.CheckCircle,
                                 contentDescription = null,
-                                tint = LiveEmerald,
+                                tint = EmeraldBright,
                                 modifier = Modifier.size(15.dp)
                             )
                             Text(
                                 text = "Last check: ${formatRelativeTime(state.settings.lastSyncMillis)}",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = SilverMist
+                                color = IceMist
                             )
                         }
                         OutlinedButton(
                             onClick = onSyncNow,
                             enabled = !state.isSyncing,
                             shape = RoundedCornerShape(50),
-                            border = BorderStroke(1.dp, ObsidianOutlineSubtle),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = CinemaGold),
+                            border = BorderStroke(1.dp, SapphireOutlineSubtle),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = SkyGlow),
                             modifier = Modifier
                                 .height(48.dp)
                                 .testTag("alerts_sync_now_button")
@@ -392,7 +398,6 @@ fun AlertsScreen(
             Spacer(modifier = Modifier.height(24.dp))
         }
 
-        // Recent Releases Feed
         item(key = "recent_header") {
             SectionHeader(
                 title = "Latest Website Drops",
@@ -439,10 +444,10 @@ private fun AlertPostRow(
             .clickable(onClick = onClick)
             .testTag("alert_item_${post.id.takeLast(8)}"),
         shape = RoundedCornerShape(16.dp),
-        color = if (post.isNewUnread) ScreenbukaCrimson.copy(alpha = 0.09f) else ObsidianElevated,
+        color = if (post.isNewUnread) ElectricBlue.copy(alpha = 0.14f) else SapphireElevated,
         border = BorderStroke(
             1.dp,
-            if (post.isNewUnread) ScreenbukaCrimson.copy(alpha = 0.4f) else ObsidianOutline
+            if (post.isNewUnread) EmeraldBright.copy(alpha = 0.55f) else SapphireOutline
         )
     ) {
         Row(
@@ -457,7 +462,7 @@ private fun AlertPostRow(
                     .width(62.dp)
                     .height(88.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(ObsidianVoid)
+                    .background(MidnightVoid)
             ) {
                 PosterImage(
                     url = post.bestImageUrl,
@@ -475,25 +480,25 @@ private fun AlertPostRow(
                             modifier = Modifier
                                 .size(7.dp)
                                 .clip(CircleShape)
-                                .background(ScreenbukaCrimson)
+                                .background(EmeraldBright)
                         )
                     }
                     Text(
                         text = post.primaryCategory.uppercase(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (post.isNewUnread) ScreenbukaCrimson else CinemaGold
+                        color = if (post.isNewUnread) EmeraldBright else SkyGlow
                     )
                     Text(
                         text = "• ${formatRelativeTime(post.publishedMillis)}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MutedSlate
+                        color = CoolSlate
                     )
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = post.displayTitle,
                     style = MaterialTheme.typography.titleMedium,
-                    color = Alabaster,
+                    color = PureWhite,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -501,7 +506,7 @@ private fun AlertPostRow(
                 Text(
                     text = post.synopsis,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = SilverMist,
+                    color = IceMist,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )

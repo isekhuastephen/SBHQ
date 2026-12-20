@@ -11,7 +11,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -21,7 +20,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -68,25 +66,29 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.MoviePost
 import com.example.notifications.PostNotificationHelper
 import com.example.ui.AppDestination
 import com.example.ui.ScreenbukaViewModel
 import com.example.ui.SyncBannerEvent
 import com.example.ui.components.FloatingGlassBottomBar
+import com.example.ui.components.InAppTrailerPlayerOverlay
 import com.example.ui.components.NotificationPermissionOverlay
+import com.example.ui.components.ScreenbukaPreloader
 import com.example.ui.screens.AlertsScreen
 import com.example.ui.screens.DiscoverScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.MovieDetailScreen
 import com.example.ui.screens.SavedScreen
-import com.example.ui.theme.Alabaster
-import com.example.ui.theme.CinemaGold
-import com.example.ui.theme.ObsidianElevated
-import com.example.ui.theme.ObsidianSurface
-import com.example.ui.theme.ObsidianVoid
-import com.example.ui.theme.ScreenbukaCrimson
+import com.example.ui.theme.ElectricBlue
+import com.example.ui.theme.EmeraldBright
+import com.example.ui.theme.EmeraldGreen
+import com.example.ui.theme.IceMist
+import com.example.ui.theme.MidnightVoid
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SapphireElevated
+import com.example.ui.theme.SapphireSurface
 import com.example.ui.theme.ScreenbukaTheme
-import com.example.ui.theme.SilverMist
 
 class MainActivity : ComponentActivity() {
     private val viewModel: ScreenbukaViewModel by viewModels()
@@ -127,6 +129,8 @@ private fun ScreenbukaRoot(viewModel: ScreenbukaViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val selectedPostId by viewModel.selectedPostId.collectAsStateWithLifecycle()
     var currentDestination by remember { mutableStateOf(AppDestination.HOME) }
+    var showPreloader by remember { mutableStateOf(true) }
+    var activeTrailerPost by remember { mutableStateOf<MoviePost?>(null) }
     var hasOsNotifPermission by remember {
         mutableStateOf(PostNotificationHelper.hasNotificationPermission(context))
     }
@@ -147,7 +151,6 @@ private fun ScreenbukaRoot(viewModel: ScreenbukaViewModel) {
         }
     }
 
-    // Re-check permission whenever Alerts screen opens
     LaunchedEffect(currentDestination) {
         hasOsNotifPermission = PostNotificationHelper.hasNotificationPermission(context)
     }
@@ -155,7 +158,7 @@ private fun ScreenbukaRoot(viewModel: ScreenbukaViewModel) {
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(ObsidianVoid)
+            .background(MidnightVoid)
     ) {
         val useNavRail = maxWidth >= 600.dp
 
@@ -185,6 +188,7 @@ private fun ScreenbukaRoot(viewModel: ScreenbukaViewModel) {
                             currentDestination = AppDestination.DISCOVER
                         },
                         onOpenPost = viewModel::openPost,
+                        onWatchTrailer = { post -> activeTrailerPost = post },
                         onToggleSave = viewModel::toggleSaved,
                         onRefresh = { viewModel.refreshNow(userInitiated = true) }
                     )
@@ -214,7 +218,6 @@ private fun ScreenbukaRoot(viewModel: ScreenbukaViewModel) {
                     )
                 }
 
-                // Floating Glass Bottom Bar (Phone / Compact)
                 if (!useNavRail && selectedPostId == null) {
                     FloatingGlassBottomBar(
                         current = currentDestination,
@@ -224,9 +227,9 @@ private fun ScreenbukaRoot(viewModel: ScreenbukaViewModel) {
                     )
                 }
 
-                // Live New-Drop In-App Toast Banner
+                // Live New-Drop In-App Banner
                 androidx.compose.animation.AnimatedVisibility(
-                    visible = state.newDropBanner != null && selectedPostId == null,
+                    visible = state.newDropBanner != null && selectedPostId == null && !showPreloader,
                     enter = slideInVertically { -it } + fadeIn(),
                     exit = slideOutVertically { -it } + fadeOut(),
                     modifier = Modifier
@@ -262,10 +265,9 @@ private fun ScreenbukaRoot(viewModel: ScreenbukaViewModel) {
                                 state.posts
                                     .filter { it.id != post.id }
                                     .sortedByDescending { candidate ->
-                                        val sharedCats = candidate.categories.count { c ->
+                                        candidate.categories.count { c ->
                                             post.categories.any { it.equals(c, ignoreCase = true) }
                                         }
-                                        sharedCats
                                     }
                                     .take(10)
                             }
@@ -273,6 +275,7 @@ private fun ScreenbukaRoot(viewModel: ScreenbukaViewModel) {
                                 post = post,
                                 relatedPosts = related,
                                 onBack = viewModel::closePost,
+                                onWatchTrailer = { trailerPost -> activeTrailerPost = trailerPost },
                                 onToggleSave = viewModel::toggleSaved,
                                 onOpenRelated = viewModel::openPost
                             )
@@ -282,15 +285,36 @@ private fun ScreenbukaRoot(viewModel: ScreenbukaViewModel) {
             }
         }
 
-        // First-launch notification permission welcome modal
-        AnimatedVisibility(
-            visible = state.showNotificationPrompt,
+        // First-launch notification permission modal (waits until preloader finishes!)
+        androidx.compose.animation.AnimatedVisibility(
+            visible = state.showNotificationPrompt && !showPreloader,
             enter = fadeIn(),
             exit = fadeOut()
         ) {
             NotificationPermissionOverlay(
                 onEnable = triggerPermissionFlow,
                 onDismiss = viewModel::dismissNotificationPrompt
+            )
+        }
+
+        // In-App YouTube Trailer Player (zero redirect!)
+        androidx.compose.animation.AnimatedVisibility(
+            visible = activeTrailerPost != null,
+            enter = fadeIn() + slideInVertically { it / 6 },
+            exit = fadeOut() + slideOutVertically { it / 6 }
+        ) {
+            activeTrailerPost?.let { post ->
+                InAppTrailerPlayerOverlay(
+                    post = post,
+                    onDismiss = { activeTrailerPost = null }
+                )
+            }
+        }
+
+        // Animated "SCREENBUKA MOVIE HQ" Preloader Splash (Movie Box + TV onto text!)
+        if (showPreloader) {
+            ScreenbukaPreloader(
+                onFinished = { showPreloader = false }
             )
         }
     }
@@ -307,8 +331,8 @@ private fun NewDropBanner(
             .fillMaxWidth()
             .clickable(onClick = onTap),
         shape = RoundedCornerShape(18.dp),
-        color = ObsidianElevated,
-        border = BorderStroke(1.dp, ScreenbukaCrimson.copy(alpha = 0.7f)),
+        color = SapphireElevated,
+        border = BorderStroke(1.dp, EmeraldBright.copy(alpha = 0.7f)),
         shadowElevation = 18.dp
     ) {
         Row(
@@ -320,7 +344,7 @@ private fun NewDropBanner(
             Icon(
                 imageVector = Icons.Filled.NotificationsActive,
                 contentDescription = null,
-                tint = CinemaGold,
+                tint = EmeraldBright,
                 modifier = Modifier.size(22.dp)
             )
             Spacer(modifier = Modifier.width(10.dp))
@@ -331,7 +355,7 @@ private fun NewDropBanner(
                     "${event.count} new posts added — ${event.newestTitle}"
                 },
                 style = MaterialTheme.typography.labelLarge,
-                color = Alabaster,
+                color = PureWhite,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
@@ -340,7 +364,7 @@ private fun NewDropBanner(
                 Icon(
                     imageVector = Icons.Filled.Close,
                     contentDescription = stringResource(R.string.action_close),
-                    tint = SilverMist,
+                    tint = IceMist,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -355,8 +379,8 @@ private fun ScreenbukaNavRail(
     onSelect: (AppDestination) -> Unit
 ) {
     NavigationRail(
-        containerColor = ObsidianSurface,
-        contentColor = Alabaster
+        containerColor = SapphireSurface,
+        contentColor = PureWhite
     ) {
         Spacer(modifier = Modifier.weight(1f))
         AppDestination.entries.forEach { dest ->
@@ -380,7 +404,10 @@ private fun ScreenbukaNavRail(
                     if (dest == AppDestination.ALERTS && unreadAlertCount > 0) {
                         BadgedBox(
                             badge = {
-                                Badge(containerColor = ScreenbukaCrimson) {
+                                Badge(
+                                    containerColor = EmeraldGreen,
+                                    contentColor = MidnightVoid
+                                ) {
                                     Text(if (unreadAlertCount > 9) "9+" else unreadAlertCount.toString())
                                 }
                             }
@@ -393,11 +420,11 @@ private fun ScreenbukaNavRail(
                 },
                 label = { Text(label) },
                 colors = NavigationRailItemDefaults.colors(
-                    selectedIconColor = ScreenbukaCrimson,
-                    selectedTextColor = Alabaster,
-                    indicatorColor = ScreenbukaCrimson.copy(alpha = 0.2f),
-                    unselectedIconColor = SilverMist,
-                    unselectedTextColor = SilverMist
+                    selectedIconColor = PureWhite,
+                    selectedTextColor = PureWhite,
+                    indicatorColor = ElectricBlue,
+                    unselectedIconColor = IceMist,
+                    unselectedTextColor = IceMist
                 )
             )
         }

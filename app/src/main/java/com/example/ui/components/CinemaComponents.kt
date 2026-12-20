@@ -60,7 +60,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PaintingStyle
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
@@ -78,19 +77,21 @@ import coil.compose.SubcomposeAsyncImage
 import com.example.R
 import com.example.data.MoviePost
 import com.example.ui.AppDestination
-import com.example.ui.theme.Alabaster
-import com.example.ui.theme.CinemaGold
-import com.example.ui.theme.LiveEmerald
-import com.example.ui.theme.MutedSlate
-import com.example.ui.theme.ObsidianElevated
-import com.example.ui.theme.ObsidianGlass
-import com.example.ui.theme.ObsidianOutline
-import com.example.ui.theme.ObsidianOutlineSubtle
-import com.example.ui.theme.ObsidianVoid
+import com.example.ui.theme.CoolSlate
+import com.example.ui.theme.ElectricBlue
+import com.example.ui.theme.EmeraldBright
+import com.example.ui.theme.EmeraldGreen
+import com.example.ui.theme.IceMist
+import com.example.ui.theme.MidnightVoid
 import com.example.ui.theme.OswaldFontFamily
 import com.example.ui.theme.OutfitFontFamily
-import com.example.ui.theme.ScreenbukaCrimson
-import com.example.ui.theme.SilverMist
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.RoyalBlueDeep
+import com.example.ui.theme.SapphireElevated
+import com.example.ui.theme.SapphireGlass
+import com.example.ui.theme.SapphireOutline
+import com.example.ui.theme.SapphireOutlineSubtle
+import com.example.ui.theme.SkyGlow
 
 @Composable
 fun ScreenbukaWordmark(
@@ -102,7 +103,7 @@ fun ScreenbukaWordmark(
         initialValue = 0.45f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = if (isSyncing) 450 else 1400, easing = LinearEasing),
+            animation = tween(durationMillis = if (isSyncing) 450 else 1350, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "pulse_alpha"
@@ -111,34 +112,45 @@ fun ScreenbukaWordmark(
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(9.dp)
     ) {
-        // Signature crimson cinema aperture bar
+        // Signature Blue-White-Green cinema prism bar
         Box(
             modifier = Modifier
                 .width(6.dp)
-                .height(24.dp)
+                .height(26.dp)
                 .clip(RoundedCornerShape(3.dp))
                 .background(
-                    Brush.verticalGradient(listOf(ScreenbukaCrimson, CinemaGold))
+                    Brush.verticalGradient(listOf(ElectricBlue, PureWhite, EmeraldGreen))
                 )
         )
-        Text(
-            text = stringResource(R.string.brand_wordmark),
-            style = MaterialTheme.typography.headlineLarge.copy(
-                fontFamily = OswaldFontFamily,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 2.2.sp,
-                fontSize = 22.sp
-            ),
-            color = Alabaster
-        )
+        Column {
+            Text(
+                text = "SCREENBUKA",
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontFamily = OswaldFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 2.sp,
+                    fontSize = 20.sp,
+                    lineHeight = 20.sp
+                ),
+                color = PureWhite
+            )
+            Text(
+                text = "MOVIE HQ",
+                style = MaterialTheme.typography.labelSmall.copy(
+                    letterSpacing = 2.8.sp,
+                    fontSize = 8.5.sp
+                ),
+                color = SkyGlow
+            )
+        }
         Surface(
             shape = CircleShape,
-            color = if (isSyncing) ScreenbukaCrimson.copy(alpha = 0.22f) else LiveEmerald.copy(alpha = 0.14f),
+            color = if (isSyncing) ElectricBlue.copy(alpha = 0.24f) else EmeraldGreen.copy(alpha = 0.16f),
             border = BorderStroke(
                 width = 1.dp,
-                color = if (isSyncing) ScreenbukaCrimson.copy(alpha = 0.65f) else LiveEmerald.copy(alpha = 0.45f)
+                color = if (isSyncing) ElectricBlue.copy(alpha = 0.7f) else EmeraldBright.copy(alpha = 0.55f)
             )
         ) {
             Row(
@@ -151,12 +163,12 @@ fun ScreenbukaWordmark(
                         .size(6.dp)
                         .alpha(pulseAlpha)
                         .clip(CircleShape)
-                        .background(if (isSyncing) ScreenbukaCrimson else LiveEmerald)
+                        .background(if (isSyncing) SkyGlow else EmeraldBright)
                 )
                 Text(
                     text = if (isSyncing) "SYNC" else "LIVE",
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (isSyncing) ScreenbukaCrimson else LiveEmerald
+                    color = if (isSyncing) SkyGlow else EmeraldBright
                 )
             }
         }
@@ -177,13 +189,8 @@ fun CategoryPillRow(
     ) {
         items(categories, key = { it }) { category ->
             val selected = category.equals(selectedCategory, ignoreCase = true)
-            val bgColor by animateColorAsState(
-                targetValue = if (selected) ScreenbukaCrimson else ObsidianElevated,
-                animationSpec = tween(180),
-                label = "pill_bg"
-            )
             val borderColor by animateColorAsState(
-                targetValue = if (selected) ScreenbukaCrimson else ObsidianOutline,
+                targetValue = if (selected) PureWhite.copy(alpha = 0.55f) else SapphireOutline,
                 animationSpec = tween(180),
                 label = "pill_border"
             )
@@ -191,17 +198,23 @@ fun CategoryPillRow(
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .clip(RoundedCornerShape(50))
-                    .background(bgColor)
+                    .background(
+                        if (selected) {
+                            Brush.horizontalGradient(listOf(ElectricBlue, EmeraldGreen))
+                        } else {
+                            Brush.horizontalGradient(listOf(SapphireElevated, SapphireElevated))
+                        }
+                    )
                     .border(1.dp, borderColor, RoundedCornerShape(50))
                     .clickable { onSelect(category) }
-                    .padding(horizontal = 16.dp, vertical = 9.dp)
+                    .padding(horizontal = 17.dp, vertical = 9.dp)
                     .testTag("category_pill_${category.lowercase().replace(" ", "_")}"),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = category,
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (selected) Alabaster else SilverMist,
+                    color = if (selected) PureWhite else IceMist,
                     maxLines = 1
                 )
             }
@@ -214,12 +227,12 @@ fun CinemaPosterCard(
     post: MoviePost,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    width: Dp = 136.dp
+    width: Dp = 138.dp
 ) {
     Column(
         modifier = modifier
             .width(width)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
             .testTag("movie_card_${post.id.takeLast(8)}")
     ) {
@@ -227,9 +240,19 @@ fun CinemaPosterCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(0.68f)
-                .clip(RoundedCornerShape(16.dp))
-                .background(ObsidianElevated)
-                .border(1.dp, ObsidianOutlineSubtle, RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(18.dp))
+                .background(SapphireElevated)
+                .border(
+                    width = 1.dp,
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            PureWhite.copy(alpha = 0.24f),
+                            ElectricBlue.copy(alpha = 0.18f),
+                            EmeraldGreen.copy(alpha = 0.22f)
+                        )
+                    ),
+                    shape = RoundedCornerShape(18.dp)
+                )
         ) {
             PosterImage(
                 url = post.bestImageUrl,
@@ -237,15 +260,15 @@ fun CinemaPosterCard(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // Subtle bottom vignette for legibility
+            // Crisp sapphire bottom vignette
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp)
+                    .height(74.dp)
                     .align(Alignment.BottomCenter)
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, ObsidianVoid.copy(alpha = 0.88f))
+                            colors = listOf(Color.Transparent, MidnightVoid.copy(alpha = 0.90f))
                         )
                     )
             )
@@ -255,14 +278,14 @@ fun CinemaPosterCard(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp),
-                    shape = RoundedCornerShape(6.dp),
-                    color = ScreenbukaCrimson
+                    shape = RoundedCornerShape(7.dp),
+                    color = EmeraldGreen
                 ) {
                     Text(
                         text = "NEW",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Alabaster,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                        color = MidnightVoid,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                     )
                 }
             }
@@ -273,8 +296,8 @@ fun CinemaPosterCard(
                         .align(Alignment.TopEnd)
                         .padding(8.dp),
                     shape = RoundedCornerShape(8.dp),
-                    color = ObsidianVoid.copy(alpha = 0.78f),
-                    border = BorderStroke(0.5.dp, CinemaGold.copy(alpha = 0.5f))
+                    color = MidnightVoid.copy(alpha = 0.80f),
+                    border = BorderStroke(0.6.dp, SkyGlow.copy(alpha = 0.6f))
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
@@ -284,13 +307,13 @@ fun CinemaPosterCard(
                         Icon(
                             imageVector = Icons.Filled.Star,
                             contentDescription = null,
-                            tint = CinemaGold,
+                            tint = EmeraldBright,
                             modifier = Modifier.size(11.dp)
                         )
                         Text(
                             text = post.ratingText.substringBefore("/").trim(),
                             style = MaterialTheme.typography.labelSmall,
-                            color = CinemaGold
+                            color = PureWhite
                         )
                     }
                 }
@@ -300,7 +323,7 @@ fun CinemaPosterCard(
                 Text(
                     text = post.releaseYear,
                     style = MaterialTheme.typography.labelSmall,
-                    color = SilverMist,
+                    color = SkyGlow,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(horizontal = 9.dp, vertical = 7.dp)
@@ -312,14 +335,14 @@ fun CinemaPosterCard(
         Text(
             text = post.displayTitle,
             style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.5.sp),
-            color = Alabaster,
+            color = PureWhite,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         Text(
             text = post.primaryCategory,
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.5.sp),
-            color = MutedSlate,
+            color = CoolSlate,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -335,20 +358,25 @@ fun RankedPosterCard(
 ) {
     Box(
         modifier = modifier
-            .width(172.dp)
+            .width(176.dp)
             .clickable(onClick = onClick)
             .testTag("ranked_card_$rank"),
         contentAlignment = Alignment.BottomStart
     ) {
-        // Poster offset to the right so the oversized rank digit overlaps editorially
         Box(
             modifier = Modifier
-                .padding(start = 34.dp)
+                .padding(start = 36.dp)
                 .fillMaxWidth()
                 .aspectRatio(0.68f)
-                .clip(RoundedCornerShape(16.dp))
-                .background(ObsidianElevated)
-                .border(1.dp, ObsidianOutlineSubtle, RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(18.dp))
+                .background(SapphireElevated)
+                .border(
+                    width = 1.dp,
+                    brush = Brush.verticalGradient(
+                        listOf(PureWhite.copy(alpha = 0.28f), ElectricBlue.copy(alpha = 0.35f))
+                    ),
+                    shape = RoundedCornerShape(18.dp)
+                )
         ) {
             PosterImage(
                 url = post.bestImageUrl,
@@ -358,18 +386,18 @@ fun RankedPosterCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(68.dp)
+                    .height(72.dp)
                     .align(Alignment.BottomCenter)
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, ObsidianVoid.copy(alpha = 0.92f))
+                            colors = listOf(Color.Transparent, MidnightVoid.copy(alpha = 0.94f))
                         )
                     )
             )
             Text(
                 text = post.displayTitle,
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.sp),
-                color = Alabaster,
+                color = PureWhite,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
@@ -382,31 +410,28 @@ fun RankedPosterCard(
                         .align(Alignment.TopEnd)
                         .padding(8.dp),
                     shape = RoundedCornerShape(6.dp),
-                    color = ScreenbukaCrimson
+                    color = EmeraldGreen
                 ) {
                     Text(
                         text = "FRESH",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Alabaster,
+                        color = MidnightVoid,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                     )
                 }
             }
         }
 
-        // Dramatic outlined cinema numeral
         val rankStr = rank.toString()
-        Box(
-            modifier = Modifier.offset(x = (-2).dp, y = 10.dp)
-        ) {
+        Box(modifier = Modifier.offset(x = (-2).dp, y = 10.dp)) {
             Text(
                 text = rankStr,
                 style = TextStyle(
                     fontFamily = OswaldFontFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 96.sp,
-                    lineHeight = 96.sp,
-                    color = ObsidianVoid.copy(alpha = 0.85f)
+                    fontSize = 98.sp,
+                    lineHeight = 98.sp,
+                    color = MidnightVoid.copy(alpha = 0.88f)
                 )
             )
             Text(
@@ -414,10 +439,10 @@ fun RankedPosterCard(
                 style = TextStyle(
                     fontFamily = OswaldFontFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 96.sp,
-                    lineHeight = 96.sp,
+                    fontSize = 98.sp,
+                    lineHeight = 98.sp,
                     brush = Brush.verticalGradient(
-                        listOf(CinemaGold, ScreenbukaCrimson)
+                        listOf(PureWhite, SkyGlow, EmeraldBright)
                     ),
                     drawStyle = Stroke(
                         width = 4.5f,
@@ -437,7 +462,7 @@ fun PosterImage(
 ) {
     if (url.isBlank()) {
         Image(
-            painter = painterResource(id = R.drawable.img_cinema_backdrop_1797747504320),
+            painter = painterResource(id = R.drawable.img_blue_cinema_backdrop_1797749662099),
             contentDescription = contentDescription,
             contentScale = ContentScale.Crop,
             modifier = modifier
@@ -451,7 +476,7 @@ fun PosterImage(
             loading = { ShimmerBox(modifier = Modifier.fillMaxSize()) },
             error = {
                 Image(
-                    painter = painterResource(id = R.drawable.img_cinema_backdrop_1797747504320),
+                    painter = painterResource(id = R.drawable.img_blue_cinema_backdrop_1797749662099),
                     contentDescription = contentDescription,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -477,9 +502,9 @@ fun ShimmerBox(modifier: Modifier = Modifier) {
         modifier = modifier.background(
             Brush.linearGradient(
                 colors = listOf(
-                    ObsidianElevated,
-                    Color(0xFF252534),
-                    ObsidianElevated
+                    SapphireElevated,
+                    Color(0xFF1A3566),
+                    SapphireElevated
                 ),
                 start = androidx.compose.ui.geometry.Offset(shift - 300f, 0f),
                 end = androidx.compose.ui.geometry.Offset(shift, 300f)
@@ -506,27 +531,29 @@ fun SectionHeader(
         Column(modifier = Modifier.weight(1f)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .width(3.dp)
-                        .height(16.dp)
+                        .width(4.dp)
+                        .height(18.dp)
                         .clip(RoundedCornerShape(2.dp))
-                        .background(ScreenbukaCrimson)
+                        .background(
+                            Brush.verticalGradient(listOf(ElectricBlue, EmeraldBright))
+                        )
                 )
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
-                    color = Alabaster
+                    color = PureWhite
                 )
             }
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MutedSlate,
-                    modifier = Modifier.padding(start = 11.dp, top = 2.dp)
+                    color = CoolSlate,
+                    modifier = Modifier.padding(start = 13.dp, top = 2.dp)
                 )
             }
         }
@@ -538,7 +565,7 @@ fun SectionHeader(
                 Text(
                     text = actionLabel,
                     style = MaterialTheme.typography.labelLarge,
-                    color = CinemaGold
+                    color = EmeraldBright
                 )
             }
         }
@@ -564,9 +591,18 @@ fun FloatingGlassBottomBar(
                 .fillMaxWidth()
                 .height(66.dp),
             shape = RoundedCornerShape(33.dp),
-            color = ObsidianGlass,
-            border = BorderStroke(1.dp, ObsidianOutlineSubtle),
-            shadowElevation = 18.dp
+            color = SapphireGlass,
+            border = BorderStroke(
+                width = 1.dp,
+                brush = Brush.horizontalGradient(
+                    listOf(
+                        ElectricBlue.copy(alpha = 0.5f),
+                        PureWhite.copy(alpha = 0.25f),
+                        EmeraldGreen.copy(alpha = 0.5f)
+                    )
+                )
+            ),
+            shadowElevation = 20.dp
         ) {
             Row(
                 modifier = Modifier
@@ -626,13 +662,8 @@ private fun NavPillItem(
     testTag: String,
     onClick: () -> Unit
 ) {
-    val bgColor by animateColorAsState(
-        targetValue = if (selected) ScreenbukaCrimson.copy(alpha = 0.2f) else Color.Transparent,
-        animationSpec = tween(180),
-        label = "nav_bg"
-    )
     val contentColor by animateColorAsState(
-        targetValue = if (selected) ScreenbukaCrimson else SilverMist,
+        targetValue = if (selected) PureWhite else IceMist.copy(alpha = 0.78f),
         animationSpec = tween(180),
         label = "nav_tint"
     )
@@ -640,7 +671,13 @@ private fun NavPillItem(
         modifier = Modifier
             .minimumInteractiveComponentSize()
             .clip(RoundedCornerShape(24.dp))
-            .background(bgColor)
+            .background(
+                if (selected) {
+                    Brush.horizontalGradient(listOf(ElectricBlue, RoyalBlueDeep))
+                } else {
+                    Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent))
+                }
+            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -665,14 +702,14 @@ private fun NavPillItem(
                         .offset(x = 5.dp, y = (-4).dp)
                         .size(if (badgeCount > 9) 18.dp else 16.dp)
                         .clip(CircleShape)
-                        .background(ScreenbukaCrimson)
-                        .border(1.dp, ObsidianVoid, CircleShape),
+                        .background(EmeraldGreen)
+                        .border(1.dp, MidnightVoid, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = if (badgeCount > 9) "9+" else badgeCount.toString(),
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
-                        color = Alabaster
+                        color = MidnightVoid
                     )
                 }
             }
@@ -684,7 +721,7 @@ private fun NavPillItem(
                     fontFamily = OutfitFontFamily,
                     fontSize = 13.sp
                 ),
-                color = Alabaster,
+                color = PureWhite,
                 maxLines = 1
             )
         }
@@ -706,26 +743,39 @@ fun CinemaEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.img_empty_reel_1797747506229),
-            contentDescription = title,
-            contentScale = ContentScale.Fit,
+        Box(
             modifier = Modifier
-                .size(168.dp)
-                .clip(RoundedCornerShape(24.dp))
-        )
+                .size(148.dp)
+                .clip(RoundedCornerShape(28.dp))
+                .background(
+                    Brush.radialGradient(
+                        listOf(ElectricBlue.copy(alpha = 0.25f), EmeraldGreen.copy(alpha = 0.14f), SapphireElevated)
+                    )
+                )
+                .border(1.dp, SapphireOutlineSubtle, RoundedCornerShape(28.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.img_blue_cinema_backdrop_1797749662099),
+                contentDescription = title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(28.dp))
+            )
+        }
         Spacer(modifier = Modifier.height(20.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.headlineMedium,
-            color = Alabaster,
+            color = PureWhite,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = body,
             style = MaterialTheme.typography.bodyMedium,
-            color = SilverMist,
+            color = IceMist,
             textAlign = TextAlign.Center
         )
         if (actionLabel != null && onAction != null) {
@@ -734,8 +784,8 @@ fun CinemaEmptyState(
                 onClick = onAction,
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = ScreenbukaCrimson,
-                    contentColor = Alabaster
+                    containerColor = ElectricBlue,
+                    contentColor = PureWhite
                 ),
                 modifier = Modifier.height(48.dp)
             ) {
@@ -753,16 +803,20 @@ fun NotificationPermissionOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(ObsidianVoid.copy(alpha = 0.78f))
+            .background(MidnightVoid.copy(alpha = 0.80f))
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            modifier = Modifier
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
-            color = ObsidianElevated,
-            border = BorderStroke(1.dp, ObsidianOutline),
+            color = SapphireElevated,
+            border = BorderStroke(
+                width = 1.2.dp,
+                brush = Brush.horizontalGradient(
+                    listOf(ElectricBlue.copy(alpha = 0.7f), PureWhite.copy(alpha = 0.3f), EmeraldGreen.copy(alpha = 0.7f))
+                )
+            ),
             shadowElevation = 24.dp
         ) {
             Column(
@@ -775,16 +829,16 @@ fun NotificationPermissionOverlay(
                         .clip(CircleShape)
                         .background(
                             Brush.radialGradient(
-                                listOf(ScreenbukaCrimson.copy(alpha = 0.35f), Color.Transparent)
+                                listOf(EmeraldGreen.copy(alpha = 0.35f), ElectricBlue.copy(alpha = 0.16f), Color.Transparent)
                             )
                         )
-                        .border(1.5.dp, ScreenbukaCrimson.copy(alpha = 0.7f), CircleShape),
+                        .border(1.5.dp, EmeraldBright.copy(alpha = 0.75f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Filled.NotificationsActive,
                         contentDescription = null,
-                        tint = CinemaGold,
+                        tint = PureWhite,
                         modifier = Modifier.size(32.dp)
                     )
                 }
@@ -795,14 +849,14 @@ fun NotificationPermissionOverlay(
                         fontFamily = OswaldFontFamily,
                         letterSpacing = 0.6.sp
                     ),
-                    color = Alabaster,
+                    color = PureWhite,
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = stringResource(R.string.notif_prompt_body),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = SilverMist,
+                    color = IceMist,
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(24.dp))
@@ -810,8 +864,8 @@ fun NotificationPermissionOverlay(
                     onClick = onEnable,
                     shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = ScreenbukaCrimson,
-                        contentColor = Alabaster
+                        containerColor = EmeraldGreen,
+                        contentColor = MidnightVoid
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -834,7 +888,7 @@ fun NotificationPermissionOverlay(
                     Text(
                         text = stringResource(R.string.action_not_now),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MutedSlate
+                        color = CoolSlate
                     )
                 }
             }

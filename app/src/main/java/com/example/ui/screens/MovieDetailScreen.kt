@@ -60,16 +60,18 @@ import com.example.data.MoviePost
 import com.example.ui.components.CinemaPosterCard
 import com.example.ui.components.PosterImage
 import com.example.ui.components.SectionHeader
-import com.example.ui.theme.Alabaster
-import com.example.ui.theme.CinemaGold
-import com.example.ui.theme.MutedSlate
-import com.example.ui.theme.ObsidianElevated
-import com.example.ui.theme.ObsidianOutline
-import com.example.ui.theme.ObsidianOutlineSubtle
-import com.example.ui.theme.ObsidianVoid
+import com.example.ui.theme.CoolSlate
+import com.example.ui.theme.ElectricBlue
+import com.example.ui.theme.EmeraldBright
+import com.example.ui.theme.EmeraldGreen
+import com.example.ui.theme.IceMist
+import com.example.ui.theme.MidnightVoid
 import com.example.ui.theme.OswaldFontFamily
-import com.example.ui.theme.ScreenbukaCrimson
-import com.example.ui.theme.SilverMist
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SapphireElevated
+import com.example.ui.theme.SapphireOutline
+import com.example.ui.theme.SapphireOutlineSubtle
+import com.example.ui.theme.SkyGlow
 import com.example.ui.utils.formatReleaseDate
 import com.example.ui.utils.openUrlInCustomTab
 import com.example.ui.utils.shareMoviePost
@@ -80,6 +82,7 @@ fun MovieDetailScreen(
     post: MoviePost,
     relatedPosts: List<MoviePost>,
     onBack: () -> Unit,
+    onWatchTrailer: (MoviePost) -> Unit,
     onToggleSave: (MoviePost) -> Unit,
     onOpenRelated: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -101,17 +104,16 @@ fun MovieDetailScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(ObsidianVoid)
+            .background(MidnightVoid)
             .navigationBarsPadding()
             .testTag("movie_detail_screen"),
         contentPadding = PaddingValues(bottom = 40.dp)
     ) {
-        // Edge-to-Edge Poster Backdrop + Floating Actions
         item(key = "detail_hero") {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(420.dp)
+                    .height(424.dp)
             ) {
                 PosterImage(
                     url = post.bestImageUrl,
@@ -125,27 +127,26 @@ fun MovieDetailScreen(
                         .align(Alignment.TopCenter)
                         .background(
                             Brush.verticalGradient(
-                                listOf(ObsidianVoid.copy(alpha = 0.85f), Color.Transparent)
+                                listOf(MidnightVoid.copy(alpha = 0.85f), Color.Transparent)
                             )
                         )
                 )
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(260.dp)
+                        .height(265.dp)
                         .align(Alignment.BottomCenter)
                         .background(
                             Brush.verticalGradient(
                                 listOf(
                                     Color.Transparent,
-                                    ObsidianVoid.copy(alpha = 0.7f),
-                                    ObsidianVoid
+                                    MidnightVoid.copy(alpha = 0.75f),
+                                    MidnightVoid
                                 )
                             )
                         )
                 )
 
-                // Floating Glass Toolbar
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -156,8 +157,8 @@ fun MovieDetailScreen(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = ObsidianVoid.copy(alpha = 0.62f),
-                        border = BorderStroke(1.dp, ObsidianOutlineSubtle)
+                        color = MidnightVoid.copy(alpha = 0.62f),
+                        border = BorderStroke(1.dp, SapphireOutlineSubtle)
                     ) {
                         IconButton(
                             onClick = onBack,
@@ -166,7 +167,7 @@ fun MovieDetailScreen(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(R.string.action_back),
-                                tint = Alabaster
+                                tint = PureWhite
                             )
                         }
                     }
@@ -174,8 +175,8 @@ fun MovieDetailScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Surface(
                             shape = CircleShape,
-                            color = ObsidianVoid.copy(alpha = 0.62f),
-                            border = BorderStroke(1.dp, ObsidianOutlineSubtle)
+                            color = MidnightVoid.copy(alpha = 0.62f),
+                            border = BorderStroke(1.dp, SapphireOutlineSubtle)
                         ) {
                             IconButton(
                                 onClick = { shareMoviePost(context, post.displayTitle, post.postUrl) },
@@ -184,16 +185,16 @@ fun MovieDetailScreen(
                                 Icon(
                                     imageVector = Icons.Filled.Share,
                                     contentDescription = stringResource(R.string.action_share),
-                                    tint = Alabaster
+                                    tint = PureWhite
                                 )
                             }
                         }
                         Surface(
                             shape = CircleShape,
-                            color = if (post.isSaved) CinemaGold.copy(alpha = 0.22f) else ObsidianVoid.copy(alpha = 0.62f),
+                            color = if (post.isSaved) EmeraldGreen.copy(alpha = 0.24f) else MidnightVoid.copy(alpha = 0.62f),
                             border = BorderStroke(
                                 1.dp,
-                                if (post.isSaved) CinemaGold.copy(alpha = 0.75f) else ObsidianOutlineSubtle
+                                if (post.isSaved) EmeraldBright else SapphireOutlineSubtle
                             )
                         ) {
                             IconButton(
@@ -203,14 +204,13 @@ fun MovieDetailScreen(
                                 Icon(
                                     imageVector = if (post.isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
                                     contentDescription = stringResource(R.string.action_save),
-                                    tint = if (post.isSaved) CinemaGold else Alabaster
+                                    tint = if (post.isSaved) EmeraldBright else PureWhite
                                 )
                             }
                         }
                     }
                 }
 
-                // Poster thumbnail + Headline anchored at bottom
                 Row(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
@@ -224,8 +224,12 @@ fun MovieDetailScreen(
                             .width(112.dp)
                             .aspectRatio(0.68f)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(ObsidianElevated)
-                            .border(1.5.dp, ObsidianOutlineSubtle, RoundedCornerShape(14.dp))
+                            .background(SapphireElevated)
+                            .border(
+                                1.5.dp,
+                                Brush.verticalGradient(listOf(PureWhite.copy(alpha = 0.5f), ElectricBlue)),
+                                RoundedCornerShape(14.dp)
+                            )
                     ) {
                         PosterImage(
                             url = post.bestImageUrl,
@@ -248,8 +252,8 @@ fun MovieDetailScreen(
                             if (post.ratingText.isNotBlank()) {
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
-                                    color = CinemaGold.copy(alpha = 0.16f),
-                                    border = BorderStroke(0.5.dp, CinemaGold.copy(alpha = 0.6f))
+                                    color = EmeraldGreen.copy(alpha = 0.18f),
+                                    border = BorderStroke(0.6.dp, EmeraldBright.copy(alpha = 0.65f))
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
@@ -259,13 +263,13 @@ fun MovieDetailScreen(
                                         Icon(
                                             imageVector = Icons.Filled.Star,
                                             contentDescription = null,
-                                            tint = CinemaGold,
+                                            tint = EmeraldBright,
                                             modifier = Modifier.size(12.dp)
                                         )
                                         Text(
                                             text = post.ratingText,
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = CinemaGold
+                                            color = PureWhite
                                         )
                                     }
                                 }
@@ -282,7 +286,7 @@ fun MovieDetailScreen(
                                 fontSize = 28.sp,
                                 lineHeight = 32.sp
                             ),
-                            color = Alabaster,
+                            color = PureWhite,
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -291,7 +295,7 @@ fun MovieDetailScreen(
             }
         }
 
-        // Primary CTAs
+        // Primary CTAs — Watch Trailer opens right IN-APP with zero redirect!
         item(key = "detail_ctas") {
             Column(
                 modifier = Modifier
@@ -299,13 +303,13 @@ fun MovieDetailScreen(
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                if (post.trailerUrl.isNotBlank()) {
+                if (post.trailerYoutubeId.isNotBlank()) {
                     Button(
-                        onClick = { openUrlInCustomTab(context, post.trailerUrl) },
+                        onClick = { onWatchTrailer(post) },
                         shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = ScreenbukaCrimson,
-                            contentColor = Alabaster
+                            containerColor = PureWhite,
+                            contentColor = MidnightVoid
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -315,6 +319,7 @@ fun MovieDetailScreen(
                         Icon(
                             imageVector = Icons.Filled.PlayArrow,
                             contentDescription = null,
+                            tint = ElectricBlue,
                             modifier = Modifier.size(22.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -328,10 +333,10 @@ fun MovieDetailScreen(
                 OutlinedButton(
                     onClick = { openUrlInCustomTab(context, post.postUrl) },
                     shape = RoundedCornerShape(50),
-                    border = BorderStroke(1.dp, ObsidianOutline),
+                    border = BorderStroke(1.dp, SkyGlow.copy(alpha = 0.55f)),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = ObsidianElevated,
-                        contentColor = Alabaster
+                        containerColor = ElectricBlue.copy(alpha = 0.16f),
+                        contentColor = PureWhite
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -341,7 +346,7 @@ fun MovieDetailScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.OpenInNew,
                         contentDescription = null,
-                        tint = CinemaGold,
+                        tint = EmeraldBright,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -353,41 +358,39 @@ fun MovieDetailScreen(
             }
         }
 
-        // Synopsis Section
         item(key = "detail_synopsis") {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
                 shape = RoundedCornerShape(20.dp),
-                color = ObsidianElevated,
-                border = BorderStroke(1.dp, ObsidianOutline)
+                color = SapphireElevated,
+                border = BorderStroke(1.dp, SapphireOutline)
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Text(
                         text = "SYNOPSIS",
                         style = MaterialTheme.typography.labelMedium,
-                        color = CinemaGold
+                        color = EmeraldBright
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = post.synopsis,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = Alabaster
+                        color = PureWhite
                     )
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
         }
 
-        // Cast Pills
         if (post.castList.isNotEmpty()) {
             item(key = "detail_cast") {
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                     Text(
                         text = "STARRING CAST",
                         style = MaterialTheme.typography.labelMedium,
-                        color = CinemaGold
+                        color = EmeraldBright
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     FlowRow(
@@ -397,13 +400,13 @@ fun MovieDetailScreen(
                         post.castList.forEach { member ->
                             Surface(
                                 shape = RoundedCornerShape(50),
-                                color = ObsidianElevated,
-                                border = BorderStroke(1.dp, ObsidianOutline)
+                                color = SapphireElevated,
+                                border = BorderStroke(1.dp, SapphireOutline)
                             ) {
                                 Text(
                                     text = member,
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = SilverMist,
+                                    color = IceMist,
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                                 )
                             }
@@ -414,7 +417,6 @@ fun MovieDetailScreen(
             }
         }
 
-        // Cinema Info Bento Grid
         if (infoItems.isNotEmpty()) {
             item(key = "detail_info_grid") {
                 Surface(
@@ -422,8 +424,8 @@ fun MovieDetailScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
                     shape = RoundedCornerShape(20.dp),
-                    color = ObsidianElevated,
-                    border = BorderStroke(1.dp, ObsidianOutline)
+                    color = SapphireElevated,
+                    border = BorderStroke(1.dp, SapphireOutline)
                 ) {
                     Column(
                         modifier = Modifier.padding(18.dp),
@@ -432,7 +434,7 @@ fun MovieDetailScreen(
                         Text(
                             text = "MOVIE INFORMATION",
                             style = MaterialTheme.typography.labelMedium,
-                            color = CinemaGold
+                            color = EmeraldBright
                         )
                         infoItems.forEach { (label, value) ->
                             Row(
@@ -443,13 +445,13 @@ fun MovieDetailScreen(
                                 Text(
                                     text = label,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MutedSlate,
+                                    color = CoolSlate,
                                     modifier = Modifier.width(98.dp)
                                 )
                                 Text(
                                     text = value,
                                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = Alabaster,
+                                    color = PureWhite,
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -460,7 +462,6 @@ fun MovieDetailScreen(
             }
         }
 
-        // Post External Links (if present in the website feed)
         val links = post.downloadLinks
         if (links.isNotEmpty()) {
             item(key = "detail_links") {
@@ -469,8 +470,8 @@ fun MovieDetailScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
                     shape = RoundedCornerShape(20.dp),
-                    color = ObsidianElevated,
-                    border = BorderStroke(1.dp, ObsidianOutline)
+                    color = SapphireElevated,
+                    border = BorderStroke(1.dp, SapphireOutline)
                 ) {
                     Column(
                         modifier = Modifier.padding(18.dp),
@@ -479,17 +480,17 @@ fun MovieDetailScreen(
                         Text(
                             text = "LINKS FROM POST",
                             style = MaterialTheme.typography.labelMedium,
-                            color = CinemaGold
+                            color = EmeraldBright
                         )
                         links.forEachIndexed { idx, link ->
                             Button(
                                 onClick = { openUrlInCustomTab(context, link.url) },
                                 shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = ScreenbukaCrimson.copy(alpha = 0.2f),
-                                    contentColor = Alabaster
+                                    containerColor = EmeraldGreen.copy(alpha = 0.2f),
+                                    contentColor = PureWhite
                                 ),
-                                border = BorderStroke(1.dp, ScreenbukaCrimson.copy(alpha = 0.55f)),
+                                border = BorderStroke(1.dp, EmeraldBright.copy(alpha = 0.6f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(48.dp)
@@ -498,7 +499,7 @@ fun MovieDetailScreen(
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.OpenInNew,
                                     contentDescription = null,
-                                    tint = CinemaGold,
+                                    tint = EmeraldBright,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -514,7 +515,6 @@ fun MovieDetailScreen(
             }
         }
 
-        // More Like This
         if (relatedPosts.isNotEmpty()) {
             item(key = "detail_related") {
                 SectionHeader(title = "More Like This")
@@ -543,13 +543,13 @@ private fun MetaChip(
 ) {
     Surface(
         shape = RoundedCornerShape(6.dp),
-        color = if (isAccent) ScreenbukaCrimson else ObsidianVoid.copy(alpha = 0.72f),
-        border = if (isAccent) null else BorderStroke(1.dp, ObsidianOutlineSubtle)
+        color = if (isAccent) ElectricBlue else MidnightVoid.copy(alpha = 0.72f),
+        border = if (isAccent) null else BorderStroke(1.dp, SapphireOutlineSubtle)
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            color = Alabaster,
+            color = PureWhite,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         )
     }

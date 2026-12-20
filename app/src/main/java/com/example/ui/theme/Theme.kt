@@ -7,33 +7,30 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
-private val ColorHexSurfaceHigh = androidx.compose.ui.graphics.Color(0xFF20202C)
-private val ColorHexSurfaceHighest = androidx.compose.ui.graphics.Color(0xFF2A2A3A)
-
 private val ScreenbukaColorScheme = darkColorScheme(
-    primary = ScreenbukaCrimson,
-    onPrimary = Alabaster,
-    primaryContainer = ScreenbukaCrimsonSoft,
-    onPrimaryContainer = Alabaster,
-    secondary = CinemaGold,
-    onSecondary = ObsidianVoid,
-    secondaryContainer = CinemaGoldSoft,
-    onSecondaryContainer = CinemaGold,
-    tertiary = LiveEmerald,
-    onTertiary = ObsidianVoid,
-    background = ObsidianVoid,
-    onBackground = Alabaster,
-    surface = ObsidianSurface,
-    onSurface = Alabaster,
-    surfaceVariant = ObsidianElevated,
-    onSurfaceVariant = SilverMist,
-    surfaceContainerLowest = ObsidianVoid,
-    surfaceContainerLow = ObsidianSurface,
-    surfaceContainer = ObsidianElevated,
-    surfaceContainerHigh = ColorHexSurfaceHigh,
-    surfaceContainerHighest = ColorHexSurfaceHighest,
-    outline = ObsidianOutline,
-    outlineVariant = ObsidianOutlineSubtle
+    primary = ElectricBlue,
+    onPrimary = PureWhite,
+    primaryContainer = ElectricBlueSoft,
+    onPrimaryContainer = PureWhite,
+    secondary = EmeraldGreen,
+    onSecondary = MidnightVoid,
+    secondaryContainer = EmeraldSoft,
+    onSecondaryContainer = EmeraldBright,
+    tertiary = SkyGlow,
+    onTertiary = MidnightVoid,
+    background = MidnightVoid,
+    onBackground = PureWhite,
+    surface = SapphireSurface,
+    onSurface = PureWhite,
+    surfaceVariant = SapphireElevated,
+    onSurfaceVariant = IceMist,
+    surfaceContainerLowest = MidnightVoid,
+    surfaceContainerLow = SapphireSurface,
+    surfaceContainer = SapphireElevated,
+    surfaceContainerHigh = SapphireHigh,
+    surfaceContainerHighest = SapphireHighest,
+    outline = SapphireOutline,
+    outlineVariant = SapphireOutlineSubtle
 )
 
 private val ScreenbukaShapes = Shapes(

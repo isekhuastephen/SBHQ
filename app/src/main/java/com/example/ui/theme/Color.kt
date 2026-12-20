@@ -2,23 +2,27 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Obsidian Premiere Palette
-val ObsidianVoid = Color(0xFF070709)
-val ObsidianSurface = Color(0xFF101016)
-val ObsidianElevated = Color(0xFF181822)
-val ObsidianGlass = Color(0xE614141C)
-val ObsidianOutline = Color(0xFF282836)
-val ObsidianOutlineSubtle = Color(0x33FFFFFF)
+// Midnight Sapphire + Electric Blue + Pure White + Emerald Green Palette
+val MidnightVoid = Color(0xFF050C1B)
+val SapphireSurface = Color(0xFF0A162D)
+val SapphireElevated = Color(0xFF102242)
+val SapphireHigh = Color(0xFF172E56)
+val SapphireHighest = Color(0xFF1E3B6E)
+val SapphireGlass = Color(0xEB0B1A36)
+val SapphireOutline = Color(0xFF233F6F)
+val SapphireOutlineSubtle = Color(0x33FFFFFF)
 
-// Brand Accents
-val ScreenbukaCrimson = Color(0xFFE50914)
-val ScreenbukaCrimsonDeep = Color(0xFF9F060E)
-val ScreenbukaCrimsonSoft = Color(0x2EE50914)
-val CinemaGold = Color(0xFFF5B942)
-val CinemaGoldSoft = Color(0x26F5B942)
-val LiveEmerald = Color(0xFF2DD47E)
+// Brand Accents (Blue, White, Green)
+val ElectricBlue = Color(0xFF1E7CFF)
+val RoyalBlueDeep = Color(0xFF0D4ED6)
+val ElectricBlueSoft = Color(0x2E1E7CFF)
+val SkyGlow = Color(0xFF56B4FF)
 
-// Typography Neutrals
-val Alabaster = Color(0xFFF7F5F2)
-val SilverMist = Color(0xFFB3B1BE)
-val MutedSlate = Color(0xFF7B7988)
+val EmeraldGreen = Color(0xFF10B981)
+val EmeraldBright = Color(0xFF2EE69C)
+val EmeraldSoft = Color(0x2910B981)
+
+// Crisp White & Ice Neutrals
+val PureWhite = Color(0xFFFFFFFF)
+val IceMist = Color(0xFFC5D5EE)
+val CoolSlate = Color(0xFF7D95BA)
