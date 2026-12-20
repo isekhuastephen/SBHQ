@@ -1,0 +1,73 @@
+<!-- Screenbuka Movie HQ — Free iOS Web App Install Banner for Blogger -->
+<!-- Paste into Blogger: Layout -> Add a Gadget -> HTML/JavaScript -->
+<style>
+  #sb-ios-bar{position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;display:none;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:linear-gradient(135deg,#050C1B,#0E2347);border:1px solid #2EE69C;box-shadow:0 12px 34px rgba(0,0,0,.55);color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+  #sb-ios-bar .sb-logo{width:46px;height:46px;flex:0 0 46px;border-radius:12px;background:linear-gradient(135deg,#1E7CFF,#10B981);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff}
+  #sb-ios-bar .sb-txt{flex:1;min-width:0}
+  #sb-ios-bar .sb-txt strong{display:block;font-size:14px;line-height:1.2}
+  #sb-ios-bar .sb-txt span{display:block;font-size:11.5px;color:#C5D5EE;margin-top:2px}
+  #sb-ios-btn{background:#10B981;color:#050C1B;border:0;border-radius:99px;padding:9px 14px;font-weight:800;font-size:12.5px;cursor:pointer;text-decoration:none;white-space:nowrap}
+  #sb-ios-x{background:transparent;border:0;color:#7D95BA;font-size:18px;cursor:pointer;padding:2px 4px}
+  #sb-ios-modal{position:fixed;inset:0;z-index:100000;background:rgba(5,12,27,.86);display:none;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+  #sb-ios-modal .sb-card{width:100%;max-width:360px;background:#0A162D;border:1px solid #1E7CFF;border-radius:24px;padding:22px;color:#fff;text-align:center}
+  #sb-ios-modal h3{margin:0 0 8px;font-size:19px}
+  #sb-ios-modal p{font-size:13.5px;color:#C5D5EE;line-height:1.55;margin:0 0 14px}
+  #sb-ios-modal ol{text-align:left;font-size:13.5px;color:#fff;line-height:1.8;padding-left:20px;margin:0 0 18px}
+  #sb-ios-modal .sb-close{width:100%;height:44px;border-radius:99px;border:0;background:linear-gradient(90deg,#1E7CFF,#10B981);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+</style>
+
+<div id="sb-ios-bar" role="banner">
+  <div class="sb-logo">SB</div>
+  <div class="sb-txt">
+    <strong>Screenbuka Movie HQ App</strong>
+    <span>Free iOS Web App &bull; Watch trailers in-app</span>
+  </div>
+  <button id="sb-ios-btn" type="button">Get Free</button>
+  <button id="sb-ios-x" type="button" aria-label="Dismiss">&times;</button>
+</div>
+
+<div id="sb-ios-modal" role="dialog" aria-modal="true">
+  <div class="sb-card">
+    <h3>Install Screenbuka on iPhone</h3>
+    <p>Add the free <b>Screenbuka Movie HQ</b> web app to your Home Screen in 3 quick taps:</p>
+    <ol>
+      <li>Tap the <b>Share (&uarr;)</b> button in Safari</li>
+      <li>Scroll down and tap <b>Add to Home Screen</b></li>
+      <li>Tap <b>Add</b> in the top-right corner</li>
+    </ol>
+    <a id="sb-open-app" href="#" target="_blank" rel="noopener" style="display:none;width:100%;padding:12px;margin-bottom:10px;border-radius:99px;background:#fff;color:#050C1B;font-weight:800;font-size:14px;text-decoration:none;box-sizing:border-box;">Open Full-Screen App</a>
+    <button class="sb-close" id="sb-modal-ok" type="button">Got It</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Optional: once you enable GitHub Pages for /ios-webapp/, paste your URL here:
+  var IOS_APP_URL = "";
+
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  if (localStorage.getItem("sb_ios_dismissed") === "1" || isStandalone) return;
+
+  // Show for iOS users (or anyone if you want to promote it)
+  if (isIOS) {
+    var bar = document.getElementById("sb-ios-bar");
+    bar.style.display = "flex";
+    var openLink = document.getElementById("sb-open-app");
+    if (IOS_APP_URL) {
+      openLink.href = IOS_APP_URL;
+      openLink.style.display = "block";
+    }
+    document.getElementById("sb-ios-btn").onclick = function(){
+      document.getElementById("sb-ios-modal").style.display = "flex";
+    };
+    document.getElementById("sb-modal-ok").onclick = function(){
+      document.getElementById("sb-ios-modal").style.display = "none";
+    };
+    document.getElementById("sb-ios-x").onclick = function(){
+      bar.style.display = "none";
+      localStorage.setItem("sb_ios_dismissed", "1");
+    };
+  }
+})();
+</script>

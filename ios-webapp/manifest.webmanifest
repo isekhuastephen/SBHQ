@@ -1,0 +1,19 @@
+{
+  "name": "Screenbuka Movie HQ",
+  "short_name": "Screenbuka",
+  "description": "Live cinema hub for ScreenbukaHQ — watch trailers in-app, browse Nollywood, Hollywood, Series, Anime, and save your watchlist.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050C1B",
+  "theme_color": "#050C1B",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

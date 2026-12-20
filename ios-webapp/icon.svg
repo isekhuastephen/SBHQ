@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050C1B"/>
+      <stop offset="100%" stop-color="#0D2147"/>
+    </linearGradient>
+    <linearGradient id="boxGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E7CFF"/>
+      <stop offset="100%" stop-color="#0D4ED6"/>
+    </linearGradient>
+    <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050C1B"/>
+      <stop offset="55%" stop-color="#1E7CFF"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="170" cy="180" r="140" fill="#1E7CFF" opacity="0.24"/>
+  <circle cx="350" cy="300" r="140" fill="#10B981" opacity="0.22"/>
+  <!-- Movie Box -->
+  <g transform="translate(88,162)">
+    <polygon points="8,42 152,4 162,36 18,74" fill="#FFFFFF"/>
+    <polygon points="40,34 62,28 68,54 46,60" fill="#10B981"/>
+    <polygon points="90,21 112,15 118,41 96,47" fill="#10B981"/>
+    <rect x="8" y="68" width="152" height="114" rx="22" fill="url(#boxGrad)" stroke="#FFFFFF" stroke-width="10"/>
+    <rect x="34" y="108" width="22" height="28" rx="6" fill="#FFFFFF"/>
+    <rect x="73" y="108" width="22" height="28" rx="6" fill="#FFFFFF"/>
+    <rect x="112" y="108" width="22" height="28" rx="6" fill="#FFFFFF"/>
+    <rect x="36" y="150" width="96" height="14" rx="7" fill="#2EE69C"/>
+  </g>
+  <!-- Smart TV -->
+  <g transform="translate(242,152)">
+    <line x1="68" y1="10" x2="90" y2="52" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+    <line x1="138" y1="16" x2="108" y2="52" stroke="#2EE69C" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="68" cy="10" r="10" fill="#1E7CFF"/>
+    <circle cx="138" cy="16" r="10" fill="#2EE69C"/>
+    <rect x="10" y="52" width="176" height="132" rx="26" fill="#FFFFFF"/>
+    <rect x="26" y="68" width="144" height="100" rx="16" fill="url(#screenGrad)"/>
+    <polygon points="84,96 124,118 84,140" fill="#FFFFFF"/>
+    <circle cx="152" cy="84" r="7" fill="#2EE69C"/>
+    <line x1="56" y1="184" x2="40" y2="210" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+    <line x1="140" y1="184" x2="156" y2="210" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <rect x="116" y="394" width="280" height="8" rx="4" fill="#2EE69C"/>
+</svg>
